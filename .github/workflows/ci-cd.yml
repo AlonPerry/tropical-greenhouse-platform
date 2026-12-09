@@ -1,0 +1,56 @@
+name: CI/CD Pipeline
+
+on:
+push:
+branches: ["main"]
+pull_request:
+branches: ["main"]
+
+jobs:
+ci:
+name: Validate Code, Compose & Scripts
+runs-on: ubuntu-latest
+steps:
+- name: Checkout repository
+uses: actions/checkout@v4
+
+  - name: Set up Python
+    uses: actions/setup-python@v5
+    with:
+      python-version: "3.12"
+
+  - name: Compile-check Python application
+    run: python3 -m py_compile app/main.py
+
+  - name: Validate deployment script syntax
+    run: bash -n scripts/deploy.sh
+
+  - name: Validate Docker Compose configuration
+    env:
+      POSTGRES_DB: greenhouse
+      POSTGRES_USER: greenhouse
+      POSTGRES_PASSWORD: ci_test_password
+      REDIS_URL: redis://redis:6379/0
+    run: docker compose config -q
+cd:
+name: Deploy to AWS EC2
+needs: ci
+if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_EC2_CD == 'true'
+runs-on: ubuntu-latest
+steps:
+- name: Checkout repository
+uses: actions/checkout@v4
+
+  - name: Configure SSH key
+    run: |
+      mkdir -p ~/.ssh
+      echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/tropical-greenhouse-key.pem
+      chmod 600 ~/.ssh/tropical-greenhouse-key.pem
+      ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+  - name: Run deployment script against target EC2 host
+    env:
+      EC2_HOST_IP: "${{ secrets.EC2_HOST }}"
+    run: |
+      sed -i "s/51.84.230.210/${EC2_HOST_IP}/g" scripts/deploy.sh
+      ./scripts/deploy.sh

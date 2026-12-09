@@ -1,0 +1,40 @@
+---
+- name: Configure tropical greenhouse host
+  hosts: greenhouse_hosts
+  become: true
+
+  tasks:
+    - name: Ensure /opt/tropical-greenhouse directory exists
+      ansible.builtin.file:
+        path: /opt/tropical-greenhouse
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: "0755"
+
+    - name: Update apt cache and install base packages including Docker
+      ansible.builtin.apt:
+        name:
+          - curl
+          - git
+          - python3-pip
+          - python3-venv
+          - docker.io
+        state: present
+        update_cache: true
+
+    - name: Ensure docker service is started and enabled
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Add ubuntu user to docker group
+      ansible.builtin.user:
+        name: ubuntu
+        groups: docker
+        append: true
+
+    - name: Verify Ansible configuration is complete
+      ansible.builtin.debug:
+        msg: "Host configured: /opt/tropical-greenhouse ready and Docker is active."
