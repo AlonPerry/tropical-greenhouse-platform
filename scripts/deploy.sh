@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="$HOME/projects/tropical-greenhouse-platform"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SSH_KEY="$HOME/.ssh/tropical-greenhouse-key.pem"
 EC2_HOST="ubuntu@51.84.230.210"
 REMOTE_DIR="/opt/tropical-greenhouse"
