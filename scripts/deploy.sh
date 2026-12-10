@@ -4,9 +4,9 @@ set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TERRAFORM_DIR="$PROJECT_DIR/terraform"
 SSH_KEY="$HOME/.ssh/tropical-greenhouse-key.pem"
-EC2_HOST="ubuntu@51.84.230.210"
+EC2_HOST="ubuntu@51.17.85.108"
 REMOTE_DIR="/opt/tropical-greenhouse"
-HEALTH_URL="http://51.84.230.210/health"
+HEALTH_URL="http://51.17.85.108/health"
 
 usage() {
   cat <<'USAGE'
