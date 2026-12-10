@@ -54,8 +54,13 @@ deploy_stack() {
     chmod 600 .env
   "
 
-  echo "[2/3] Building and starting containers via Docker Compose..."
-  ssh -i "$SSH_KEY" "$EC2_HOST" "cd $REMOTE_DIR && sudo docker compose up -d --build"
+  echo "[2/3] Ensuring Docker & Compose are installed, then building and starting containers..."
+  ssh -i "$SSH_KEY" "$EC2_HOST" "
+    if ! command -v docker >/dev/null 2>&1; then
+      sudo apt-get update -y && sudo apt-get install -y docker.io docker-compose-v2 && sudo systemctl enable --now docker
+    fi &&
+    cd $REMOTE_DIR && sudo docker compose up -d --build
+  "
 
   echo "[3/3] Waiting for service health check..."
   for i in $(seq 1 15); do
