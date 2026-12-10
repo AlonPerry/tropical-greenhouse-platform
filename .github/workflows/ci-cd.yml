@@ -53,5 +53,5 @@ jobs:
         env:
           EC2_HOST_IP: "${{ secrets.EC2_HOST }}"
         run: |
-          sed -i "s/51.84.230.210/${EC2_HOST_IP}/g" scripts/deploy.sh
+          sed -i -E "s/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/${EC2_HOST_IP}/g" scripts/deploy.sh
           ./scripts/deploy.sh

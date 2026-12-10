@@ -38,7 +38,7 @@ destroy_infra() {
 
 deploy_stack() {
   echo "[1/3] Syncing app, nginx, config, and environment to EC2..."
-  ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "$EC2_HOST" "mkdir -p $REMOTE_DIR"
+  ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "$EC2_HOST" "sudo mkdir -p $REMOTE_DIR && sudo chown -R ubuntu:ubuntu $REMOTE_DIR"
   scp -i "$SSH_KEY" -r "$PROJECT_DIR/app" "$PROJECT_DIR/nginx" "$PROJECT_DIR/docker-compose.yml" "$PROJECT_DIR/.env.example" "$EC2_HOST:$REMOTE_DIR/"
 
   if [ -f "$PROJECT_DIR/.env" ]; then
