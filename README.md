@@ -58,12 +58,12 @@ curl -s "http://<EC2_PUBLIC_IP>/history?limit=10"
 curl -s -X POST "http://<EC2_PUBLIC_IP>/reset?season=winter&season_days=1&auto_rotate=true"
 ```
 
-## Key Engineering Trade-offs (Interview Notes)
+## Design Decisions & Trade-offs
 
 - **Why memory limits on `t3.micro`?** Running four containers alongside the OS on ~1 GB RAM requires predictable memory ceilings so a single spike in Python/Postgres does not trigger OOM kills across the host.
 - **Why both Redis and PostgreSQL?** Redis provides low-latency mutable simulation state with AOF persistence across container restarts, while PostgreSQL stores structured time-series telemetry snapshots for historical queries.
 
-## Current Limitations & Next Improvements
+## Current Scope & Future Improvements
 
 - HTTP only (no TLS/HTTPS termination yet).
 - No authentication or rate limiting on public endpoints.
